@@ -35,7 +35,7 @@ services:
         condition: service_completed_successfully
 
   redis:
-    image: docker.io/redis:8.10.3-alpine
+    image: docker.io/redis:8.12.0-alpine
     container_name: redis
     restart: unless-stopped
     ports:
@@ -50,7 +50,7 @@ services:
         condition: service_completed_successfully
 
   minio:
-    image: docker.io/openvidu/minio:RELEASE.2026-11-16T00-11-40Z-r1
+    image: docker.io/openvidu/minio:RELEASE.2026-11-23T00-10-37Z-r0
     restart: unless-stopped
     ports:
       - 9000:9000
@@ -72,7 +72,7 @@ services:
         condition: service_completed_successfully
 
   mongo:
-    image: docker.io/openvidu/mongodb:8.0.38-r1
+    image: docker.io/openvidu/mongodb:8.0.38-r2
     container_name: mongo
     restart: unless-stopped
     ports:

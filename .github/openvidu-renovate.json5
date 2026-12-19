@@ -1,0 +1,67 @@
+// Dependencies of the development branch of OpenVidu/openvidu-local-deployment: which ones are
+// updated, and how.
+//
+// The central dependency automation of OpenVidu runs Renovate with this file. The Renovate and
+// Dependabot apps of GitHub do not read it. Every dependency has one of these types, in
+// `dependencyDashboardCategory`:
+//
+//   1 production    ends inside an artifact that OpenVidu ships: here, the local deployment
+//                   itself, which users run as it is. New versions are merged on their own when
+//                   the tests pass
+//   2 manual        new versions are only reported: a person starts the update. None here
+//   3 development   everything else. None here
+//
+// Major versions are only reported, whatever the type. A dependency that matches no rule has
+// no type, and the automation reports it.
+//
+// Not updated here: the images of OpenVidu itself (`main`), in the compose files and in
+// agent-speech-processing.yaml, which the release sets. Redis, MongoDB, MinIO and BusyBox are
+// shared with other repositories, so they are only reported until the automation moves them in
+// every repository at once.
+//
+// The last rule that matches a dependency wins.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+
+  packageRules: [
+    // --- Type 1 ---------------------------------------------------------------------------
+    {
+      description: "The images of the Community and Pro deployments",
+      matchManagers: ["docker-compose"],
+      matchFileNames: ["community/docker-compose.yaml", "pro/docker-compose.yaml"],
+      dependencyDashboardCategory: "1 production",
+    },
+
+    // --- Versions -------------------------------------------------------------------------
+    {
+      // OpenVidu rebuilds the same MongoDB as -r1, -r2...
+      description: "Tags of openvidu/mongodb: 8.0.38-r3",
+      matchDepNames: ["docker.io/openvidu/mongodb"],
+      versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(-r(?<build>\\d+))?$",
+    },
+    {
+      description: "MongoDB stays on 8.0, the series of the OpenVidu deployments, until they change it",
+      matchDepNames: ["docker.io/openvidu/mongodb"],
+      allowedVersions: "/^8\\.0\\./",
+    },
+    {
+      // The date of the MinIO release, and the rebuild of OpenVidu. The year is read as the
+      // minor, so that a new year is not a major version.
+      description: "Tags of openvidu/minio: RELEASE.2026-12-07T00-10-36Z-r0",
+      matchDepNames: ["docker.io/openvidu/minio"],
+      versioning: "regex:^RELEASE\\.(?<minor>\\d{4})-(?<patch>\\d{2})-(?<build>\\d{2})T\\d{2}-\\d{2}-\\d{2}Z(-r(?<revision>\\d+))?$",
+    },
+
+    // --- Not updated here -----------------------------------------------------------------
+    {
+      description: "Images of OpenVidu itself: the release sets their tags",
+      matchDepNames: ["docker.io/openvidu/openvidu-*", "docker.io/openvidu/egress", "docker.io/openvidu/ingress"],
+      enabled: false,
+    },
+  ],
+
+  // Moved by hand:
+  // - The v2 compatibility layout of the Pro deployment (pro/custom-layout/v2compat): the
+  //   openvidu-browser-v2compatibility bundle, whose version is in its file name and in
+  //   index.html, and opentok-layout.min.js. Both are files copied into the repository.
+}
